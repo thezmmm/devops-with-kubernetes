@@ -40,6 +40,8 @@ Configure these GitHub Actions secrets:
 - `GKE_CLUSTER`: GKE cluster name
 - `GKE_ZONE`: GKE cluster zone
 
+Important: `GKE_SA_KEY` must contain the complete JSON key (including `{` and `}`), not only the key file path. The service account needs permission to get GKE credentials and deploy resources, usually `roles/container.developer`. Secrets are unavailable to workflows triggered from untrusted forks, so fork-triggered deployments should authenticate with Workload Identity Federation or run only in the upstream repository.
+
 ## Database backup to Google Cloud Storage
 
 `todo-db-backup` runs every day at 02:00 UTC. It creates a gzipped `pg_dump`, then uploads it to the bucket configured in `todo-backup-config`.

@@ -43,6 +43,24 @@ jobs:
           docker build -t "$PROJECT_IMAGE_SERVER" -f apps/todo-server/Dockerfile apps/todo-server
           docker push "$PROJECT_IMAGE_SERVER"
 
+      - name: Validate Google Cloud secrets
+        env:
+          GKE_SA_KEY: ${{ secrets.GKE_SA_KEY }}
+          GKE_PROJECT: ${{ secrets.GKE_PROJECT }}
+          GKE_CLUSTER: ${{ secrets.GKE_CLUSTER }}
+          GKE_ZONE: ${{ secrets.GKE_ZONE }}
+        run: |
+          missing=""
+          [ -n "$GKE_SA_KEY" ] || missing="$missing GKE_SA_KEY"
+          [ -n "$GKE_PROJECT" ] || missing="$missing GKE_PROJECT"
+          [ -n "$GKE_CLUSTER" ] || missing="$missing GKE_CLUSTER"
+          [ -n "$GKE_ZONE" ] || missing="$missing GKE_ZONE"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub Actions secrets:$missing"
+            echo "Add them under Settings -> Secrets and variables -> Actions"
+            exit 1
+          fi
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
