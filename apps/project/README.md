@@ -16,4 +16,15 @@ kubectl apply -k apps/project/overlays/gke
 kubectl get service todo-server -n project --watch
 ```
 
-The GKE overlay changes the todo frontend Service to `LoadBalancer`, uses the GKE `standard-rwo` StorageClass for the shared volume, and maps the local `todo-*:latest` image names to GHCR images.
+The GKE overlay changes the todo frontend Service to `LoadBalancer`, uses the GKE `standard-rwo` StorageClass for the shared volume, and maps the local `todo-*:latest` image names to GHCR images. The todo-server Deployment uses `Recreate` because the shared PVC uses `ReadWriteOnce`.
+
+## Automatic deployment
+
+A push to `main` that changes the todo apps or project Kustomize files triggers `.github/workflows/project-gitops.yml`. The workflow builds and pushes SHA-tagged images, authenticates to GKE, applies the GKE overlay, updates both Deployments, and waits for rollout completion.
+
+Configure these GitHub Actions secrets:
+
+- `GKE_SA_KEY`: Google Cloud service-account JSON key
+- `GKE_PROJECT`: GCP project ID
+- `GKE_CLUSTER`: GKE cluster name
+- `GKE_ZONE`: GKE cluster zone

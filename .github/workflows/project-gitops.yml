@@ -1,4 +1,4 @@
-name: Project GitOps
+name: Project automatic deployment
 
 on:
   push:
@@ -7,15 +7,24 @@ on:
     paths:
       - 'apps/todo-backend/**'
       - 'apps/todo-server/**'
+      - 'apps/project/**'
       - '.github/workflows/project-gitops.yml'
 
 permissions:
-  contents: write
+  contents: read
   packages: write
 
+concurrency:
+  group: project-gke-deployment
+  cancel-in-progress: true
+
 jobs:
-  build-and-sync:
+  build-and-deploy:
     runs-on: ubuntu-latest
+
+    env:
+      PROJECT_IMAGE_BACKEND: ghcr.io/${{ github.repository_owner }}/todo-backend:${{ github.sha }}
+      PROJECT_IMAGE_SERVER: ghcr.io/${{ github.repository_owner }}/todo-server:${{ github.sha }}
 
     steps:
       - name: Check out repository
@@ -26,37 +35,37 @@ jobs:
 
       - name: Build and push todo-backend image
         run: |
-          IMAGE="ghcr.io/${{ github.repository_owner }}/todo-backend:${{ github.sha }}"
-          docker build -t "$IMAGE" -f apps/todo-backend/Dockerfile apps/todo-backend
-          docker push "$IMAGE"
+          docker build -t "$PROJECT_IMAGE_BACKEND" -f apps/todo-backend/Dockerfile apps/todo-backend
+          docker push "$PROJECT_IMAGE_BACKEND"
 
       - name: Build and push todo-server image
         run: |
-          IMAGE="ghcr.io/${{ github.repository_owner }}/todo-server:${{ github.sha }}"
-          docker build -t "$IMAGE" -f apps/todo-server/Dockerfile apps/todo-server
-          docker push "$IMAGE"
+          docker build -t "$PROJECT_IMAGE_SERVER" -f apps/todo-server/Dockerfile apps/todo-server
+          docker push "$PROJECT_IMAGE_SERVER"
 
-      - name: Update backend and server image references in the GitOps manifests
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GKE_SA_KEY }}
+
+      - name: Configure gcloud
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ secrets.GKE_PROJECT }}
+
+      - name: Get GKE credentials
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          backend = Path('apps/todo-backend/manifests/deployment.yaml')
-          server = Path('apps/todo-server/manifests/deployment.yaml')
-          sha = '${{ github.sha }}'
-          owner = '${{ github.repository_owner }}'
-          for path in [backend, server]:
-              text = path.read_text(encoding='utf-8')
-              text = text.replace('image: todo-backend:latest', f'image: ghcr.io/{owner}/todo-backend:{sha}')
-              text = text.replace('image: todo-server:latest', f'image: ghcr.io/{owner}/todo-server:{sha}')
-              path.write_text(text, encoding='utf-8')
-          PY
+          gcloud container clusters get-credentials "${{ secrets.GKE_CLUSTER }}" \
+            --zone "${{ secrets.GKE_ZONE }}" \
+            --project "${{ secrets.GKE_PROJECT }}"
 
-      - name: Commit manifest update
+      - name: Deploy project with Kustomize
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/todo-backend/manifests/deployment.yaml apps/todo-server/manifests/deployment.yaml
-          git diff --cached --quiet || git commit -m "Update project images to ${{ github.sha }}"
+          kubectl apply -k apps/project/overlays/gke
+          kubectl -n project set image deployment/todo-backend todo-backend="$PROJECT_IMAGE_BACKEND"
+          kubectl -n project set image deployment/todo-server todo-server="$PROJECT_IMAGE_SERVER"
 
-      - name: Push manifest changes
-        run: git push origin HEAD:${{ github.ref_name }}
+      - name: Wait for project rollouts
+        run: |
+          kubectl -n project rollout status deployment/todo-backend --timeout=5m
+          kubectl -n project rollout status deployment/todo-server --timeout=5m

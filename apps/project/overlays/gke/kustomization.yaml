@@ -6,6 +6,7 @@ resources:
 
 patches:
   - path: todo-server-service.yaml
+  - path: todo-server-deployment.yaml
   - path: shared-pvc.yaml
 
 images:
