@@ -11,6 +11,8 @@ resources:
   - manifests/todo-backend-service.yaml
   - manifests/todo-backend-deployment.yaml
   - manifests/todo-cronjob.yaml
+  - manifests/todo-backup-configmap.yaml
+  - manifests/todo-backup-cronjob.yaml
   - manifests/todo-server-service.yaml
   - manifests/todo-server-deployment.yaml
   - manifests/shared-pvc.yaml

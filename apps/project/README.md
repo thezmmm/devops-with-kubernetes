@@ -29,6 +29,20 @@ Configure these GitHub Actions secrets:
 - `GKE_CLUSTER`: GKE cluster name
 - `GKE_ZONE`: GKE cluster zone
 
+## Database backup to Google Cloud Storage
+
+`todo-db-backup` runs every day at 02:00 UTC. It creates a gzipped `pg_dump`, then uploads it to the bucket configured in `todo-backup-config`.
+
+Create the storage service-account key secret outside GitHub and the repository:
+
+```bash
+kubectl create secret generic storage-sa-key \
+  --namespace project \
+  --from-file=key.json=key.json
+```
+
+Then set `GCS_BUCKET` in `apps/todo-backend/manifests/backup-configmap.yaml` to a real bucket such as `gs://my-todo-backups`. Do not commit `key.json` or the Secret.
+
 ## Branch cleanup
 
 `.github/workflows/project-branch-cleanup.yml` runs on GitHub branch deletion events and removes the namespace matching the deleted branch. It does not delete `main` or the protected `project` namespace.

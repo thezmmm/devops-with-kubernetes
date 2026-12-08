@@ -1,0 +1,77 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-db-backup
+  namespace: project
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          volumes:
+            - name: backup-data
+              emptyDir: {}
+            - name: storage-sa-key
+              secret:
+                secretName: storage-sa-key
+          initContainers:
+            - name: pg-dump
+              image: postgres:16-alpine
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  BACKUP_FILE="/backup/todo-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+                  pg_dump \
+                    -h todo-db \
+                    -U "$POSTGRES_USER" \
+                    -d todos \
+                    --format=plain \
+                    | gzip > "$BACKUP_FILE"
+                  echo "$BACKUP_FILE" > /backup/backup-file
+              env:
+                - name: POSTGRES_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: todo-backend-secret
+                      key: POSTGRES_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: todo-backend-secret
+                      key: POSTGRES_PASSWORD
+              volumeMounts:
+                - name: backup-data
+                  mountPath: /backup
+          containers:
+            - name: gcs-upload
+              image: google/cloud-sdk:alpine
+              env:
+                - name: GCS_BUCKET
+                  valueFrom:
+                    configMapKeyRef:
+                      name: todo-backup-config
+                      key: GCS_BUCKET
+                - name: GOOGLE_APPLICATION_CREDENTIALS
+                  value: /var/secrets/google/key.json
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+                  BACKUP_FILE=$(cat /backup/backup-file)
+                  gsutil cp "$BACKUP_FILE" "$GCS_BUCKET/$(basename "$BACKUP_FILE")"
+              volumeMounts:
+                - name: backup-data
+                  mountPath: /backup
+                  readOnly: true
+                - name: storage-sa-key
+                  mountPath: /var/secrets/google
+                  readOnly: true
