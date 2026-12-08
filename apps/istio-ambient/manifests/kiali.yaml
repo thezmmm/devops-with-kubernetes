@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kiali
+  namespace: istio-system
+data:
+  config.yaml: |
+    auth:
+      strategy: anonymous
+    external_services:
+      prometheus:
+        enabled: true
+        url: http://prom-prometheus-server.monitoring:80

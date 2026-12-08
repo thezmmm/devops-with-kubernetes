@@ -43,6 +43,9 @@ devops-with-kubernetes/
 │   ├── dummysite-controller/
 │   │   ├── manifests/
 │   │   └── src/
+│   ├── istio-ambient/
+│   │   ├── manifests/
+│   │   └── README.md
 │   └── ...
 ├── persistent/
 │   ├── pv.yaml
@@ -136,6 +139,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `3.12`
 - [Exercise 5.1: DummySite CRD and controller](https://github.com/thezmmm/devops-with-kubernetes/tree/5.1/apps/dummysite-controller)
 - Release tag: `5.1`
+- [Exercise 5.2: Istio Ambient Mesh and Bookinfo](https://github.com/thezmmm/devops-with-kubernetes/tree/5.2/apps/istio-ambient)
+- Release tag: `5.2`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)
