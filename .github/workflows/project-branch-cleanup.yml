@@ -1,0 +1,44 @@
+name: Delete project branch environment
+
+on:
+  delete:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-gke-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GKE_SA_KEY }}
+
+      - name: Configure gcloud
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ secrets.GKE_PROJECT }}
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials "${{ secrets.GKE_CLUSTER }}" \
+            --zone "${{ secrets.GKE_ZONE }}" \
+            --project "${{ secrets.GKE_PROJECT }}"
+
+      - name: Delete branch namespace
+        if: github.event.ref_type == 'branch' && github.event.ref != 'main'
+        env:
+          BRANCH_NAME: ${{ github.event.ref }}
+        run: |
+          if [ "$BRANCH_NAME" = "project" ]; then
+            echo "Refusing to delete protected namespace project"
+            exit 1
+          fi
+
+          kubectl delete namespace "$BRANCH_NAME" --ignore-not-found=true --wait=true

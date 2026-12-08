@@ -28,3 +28,7 @@ Configure these GitHub Actions secrets:
 - `GKE_PROJECT`: GCP project ID
 - `GKE_CLUSTER`: GKE cluster name
 - `GKE_ZONE`: GKE cluster zone
+
+## Branch cleanup
+
+`.github/workflows/project-branch-cleanup.yml` runs on GitHub branch deletion events and removes the namespace matching the deleted branch. It does not delete `main` or the protected `project` namespace.
