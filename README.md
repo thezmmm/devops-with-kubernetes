@@ -28,7 +28,7 @@ devops-with-kubernetes/
 ├── README.md
 ├── .gitignore
 ├── docs/
-│   └── notes/
+│   └── dbaas-vs-diy.md
 ├── apps/
 │   ├── log-output/
 │   │   ├── manifests/
@@ -58,6 +58,7 @@ The course expects a clear repository layout and release tags for exercises. A g
 - add a README for each application
 - create release tags such as `1.1`, `1.2`, etc.
 - link each exercise from the main README to the relevant folder or release
+- documentation articles are stored in `docs/` and linked from this README
 
 ## Exercise links
 
@@ -121,6 +122,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `3.7`
 - [Exercise 3.8: Delete project environments when branches are deleted](https://github.com/thezmmm/devops-with-kubernetes/tree/3.8/.github/workflows)
 - Release tag: `3.8`
+- [Exercise 3.9: DBaaS vs DIY PostgreSQL comparison](https://github.com/thezmmm/devops-with-kubernetes/tree/3.9/docs/dbaas-vs-diy.md)
+- Release tag: `3.9`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)
