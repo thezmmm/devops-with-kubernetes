@@ -3,7 +3,7 @@ name: Project automatic deployment
 on:
   push:
     branches:
-      - main
+      - '*'
     paths:
       - 'apps/todo-backend/**'
       - 'apps/todo-server/**'
@@ -15,7 +15,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: project-gke-deployment
+  group: project-gke-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -59,13 +59,41 @@ jobs:
             --zone "${{ secrets.GKE_ZONE }}" \
             --project "${{ secrets.GKE_PROJECT }}"
 
+      - name: Select branch namespace
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "DEPLOY_NAMESPACE=project" >> "$GITHUB_ENV"
+          else
+            echo "DEPLOY_NAMESPACE=${{ github.ref_name }}" >> "$GITHUB_ENV"
+          fi
+
       - name: Deploy project with Kustomize
         run: |
-          kubectl apply -k apps/project/overlays/gke
-          kubectl -n project set image deployment/todo-backend todo-backend="$PROJECT_IMAGE_BACKEND"
-          kubectl -n project set image deployment/todo-server todo-server="$PROJECT_IMAGE_SERVER"
+          kubectl create namespace "$DEPLOY_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+
+          kubectl kustomize apps/project/overlays/gke > /tmp/project-gke.yaml
+          python - <<'PY'
+          from pathlib import Path
+          import os
+
+          namespace = os.environ["DEPLOY_NAMESPACE"]
+          text = Path("/tmp/project-gke.yaml").read_text(encoding="utf-8")
+          documents = text.split("---")
+          rendered = []
+          for document in documents:
+              if "kind: Namespace" in document:
+                  document = document.replace("  name: project", f"  name: {namespace}")
+              else:
+                  document = document.replace("  namespace: project", f"  namespace: {namespace}")
+              rendered.append(document)
+          Path("/tmp/project-environment.yaml").write_text("---".join(rendered), encoding="utf-8")
+          PY
+
+          kubectl apply -f /tmp/project-environment.yaml
+          kubectl -n "$DEPLOY_NAMESPACE" set image deployment/todo-backend todo-backend="$PROJECT_IMAGE_BACKEND"
+          kubectl -n "$DEPLOY_NAMESPACE" set image deployment/todo-server todo-server="$PROJECT_IMAGE_SERVER"
 
       - name: Wait for project rollouts
         run: |
-          kubectl -n project rollout status deployment/todo-backend --timeout=5m
-          kubectl -n project rollout status deployment/todo-server --timeout=5m
+          kubectl -n "$DEPLOY_NAMESPACE" rollout status deployment/todo-backend --timeout=5m
+          kubectl -n "$DEPLOY_NAMESPACE" rollout status deployment/todo-server --timeout=5m

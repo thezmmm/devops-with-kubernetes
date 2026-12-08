@@ -117,6 +117,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `3.5`
 - [Exercise 3.6: Automatic project deployment from GitHub Actions](https://github.com/thezmmm/devops-with-kubernetes/tree/3.6/apps/project)
 - Release tag: `3.6`
+- [Exercise 3.7: Separate project environments per Git branch](https://github.com/thezmmm/devops-with-kubernetes/tree/3.7/apps/project)
+- Release tag: `3.7`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)

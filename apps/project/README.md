@@ -20,7 +20,7 @@ The GKE overlay changes the todo frontend Service to `LoadBalancer`, uses the GK
 
 ## Automatic deployment
 
-A push to `main` that changes the todo apps or project Kustomize files triggers `.github/workflows/project-gitops.yml`. The workflow builds and pushes SHA-tagged images, authenticates to GKE, applies the GKE overlay, updates both Deployments, and waits for rollout completion.
+A push that changes the todo apps or project Kustomize files triggers `.github/workflows/project-gitops.yml`. The workflow builds and pushes SHA-tagged images, authenticates to GKE, creates or updates the branch namespace, applies the GKE overlay, updates both Deployments, and waits for rollout completion. The `main` branch remains in the `project` namespace; every other branch is deployed into a namespace with the branch name.
 
 Configure these GitHub Actions secrets:
 
