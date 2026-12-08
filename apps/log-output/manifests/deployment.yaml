@@ -21,7 +21,7 @@ spec:
             name: log-output-config
       containers:
         - name: logger
-          image: ghcr.io/thezmmm/log-output:latest
+          image: ghcr.io/thezmmm/log-output:7af16d6ce537a49981d458df888c66fd2bf95435
           imagePullPolicy: IfNotPresent
           command: ["java", "-jar", "/app/log-output.jar", "writer"]
           env:
@@ -41,7 +41,7 @@ spec:
               mountPath: /etc/config
               readOnly: true
         - name: reader
-          image: ghcr.io/thezmmm/log-output:latest
+          image: ghcr.io/thezmmm/log-output:7af16d6ce537a49981d458df888c66fd2bf95435
           imagePullPolicy: IfNotPresent
           command: ["java", "-jar", "/app/log-output.jar", "reader"]
           env:
