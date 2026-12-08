@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia
+  template:
+    metadata:
+      labels:
+        app: wikipedia
+    spec:
+      volumes:
+        - name: www
+          emptyDir: {}
+      initContainers:
+        - name: initial-wikipedia-page
+          image: curlimages/curl:8.8.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              curl -fsSL "https://en.wikipedia.org/wiki/Kubernetes" -o /usr/share/nginx/html/index.html
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+        - name: wikipedia-random-sidecar
+          image: curlimages/curl:8.8.0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              while true; do
+                random_number=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
+                sleep_seconds=$((300 + random_number % 601))
+                echo "Waiting $sleep_seconds seconds before refreshing Wikipedia"
+                sleep "$sleep_seconds"
+                curl -fsSL "https://en.wikipedia.org/wiki/Special:Random" -o /usr/share/nginx/html/index.html.tmp
+                mv /usr/share/nginx/html/index.html.tmp /usr/share/nginx/html/index.html
+                echo "Refreshed with a random Wikipedia page"
+              done
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
