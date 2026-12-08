@@ -216,7 +216,8 @@ public class TodoBackend {
 
         System.out.printf("Accepted todo from %s: %s%n", exchange.getRemoteAddress(), trimmed);
         try {
-            insertTodo(trimmed);
+            int todoId = insertTodo(trimmed);
+            System.out.printf("Created todo id=%d text=%s%n", todoId, trimmed);
             sendResponse(exchange, 200, "application/json; charset=UTF-8", buildTodosJson(loadTodos()));
         } catch (SQLException e) {
             sendResponse(exchange, 500, "application/json; charset=UTF-8", "{\"error\":\"Database error\"}");

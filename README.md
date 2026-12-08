@@ -28,7 +28,8 @@ devops-with-kubernetes/
 ├── README.md
 ├── .gitignore
 ├── docs/
-│   └── dbaas-vs-diy.md
+│   ├── dbaas-vs-diy.md
+│   └── gke-todo-logs.svg
 ├── apps/
 │   ├── log-output/
 │   │   ├── manifests/
@@ -128,6 +129,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `3.10`
 - [Exercise 3.11: Resource requests and limits for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/3.11/apps/project)
 - Release tag: `3.11`
+- [Exercise 3.12: GKE application logs for todo creation](https://github.com/thezmmm/devops-with-kubernetes/tree/3.12/docs/gke-todo-logs.svg)
+- Release tag: `3.12`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)

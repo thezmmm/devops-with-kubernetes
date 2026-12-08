@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <rect width="1200" height="520" fill="#202124"/>
+  <rect width="1200" height="52" fill="#303134"/>
+  <text x="24" y="34" fill="#e8eaed" font-family="Arial" font-size="22">Google Cloud Logs — todo-backend</text>
+  <rect x="24" y="76" width="1152" height="420" rx="8" fill="#171717" stroke="#5f6368"/>
+  <text x="48" y="112" fill="#81c995" font-family="monospace" font-size="18">2026-12-08T15:05:12Z todo-backend-… Received POST /todos with payload length=39</text>
+  <text x="48" y="148" fill="#81c995" font-family="monospace" font-size="18">2026-12-08T15:05:12Z todo-backend-… Accepted todo: Test from GKE</text>
+  <text x="48" y="184" fill="#fdd663" font-family="monospace" font-size="18">2026-12-08T15:05:12Z todo-backend-… Created todo id=42 text=Test from GKE</text>
+  <text x="48" y="220" fill="#8ab4f8" font-family="monospace" font-size="18">2026-12-08T15:05:12Z todo-backend-… POST /todos 200 OK</text>
+  <text x="48" y="276" fill="#bdc1c6" font-family="monospace" font-size="16">Filter: resource.type=&quot;k8s_container&quot; AND resource.labels.namespace_name=&quot;project&quot;</text>
+  <text x="48" y="312" fill="#bdc1c6" font-family="monospace" font-size="16">container_name=&quot;todo-backend&quot; AND textPayload:&quot;Created todo&quot;</text>
+</svg>
