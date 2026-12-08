@@ -45,6 +45,13 @@ spec:
                 configMapKeyRef:
                   name: todo-backend-config
                   key: NATS_SUBJECT
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           ports:
             - containerPort: 8080
           readinessProbe:

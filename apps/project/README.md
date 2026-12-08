@@ -18,6 +18,17 @@ kubectl get service todo-server -n project --watch
 
 The GKE overlay changes the todo frontend Service to `LoadBalancer`, uses the GKE `standard-rwo` StorageClass for the shared volume, and maps the local `todo-*:latest` image names to GHCR images. The todo-server Deployment uses `Recreate` because the shared PVC uses `ReadWriteOnce`.
 
+## Resource requests and limits
+
+The project workloads use measured, conservative defaults:
+
+- todo-server: `100m`/`128Mi` requests, `500m`/`512Mi` limits
+- todo-backend: `100m`/`128Mi` requests, `500m`/`512Mi` limits
+- todo-db: `100m`/`128Mi` requests, `500m`/`512Mi` limits
+- backup and CronJob containers use smaller requests and limits
+
+Use `kubectl top pods -n project` to inspect actual usage and adjust these values based on real load.
+
 ## Automatic deployment
 
 A push that changes the todo apps or project Kustomize files triggers `.github/workflows/project-gitops.yml`. The workflow builds and pushes SHA-tagged images, authenticates to GKE, creates or updates the branch namespace, applies the GKE overlay, updates both Deployments, and waits for rollout completion. The `main` branch remains in the `project` namespace; every other branch is deployed into a namespace with the branch name.

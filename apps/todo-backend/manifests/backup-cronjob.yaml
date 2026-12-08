@@ -22,6 +22,13 @@ spec:
           initContainers:
             - name: pg-dump
               image: postgres:16-alpine
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
               command:
                 - /bin/sh
                 - -c
@@ -52,6 +59,13 @@ spec:
           containers:
             - name: gcs-upload
               image: google/cloud-sdk:alpine
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 250m
+                  memory: 512Mi
               env:
                 - name: GCS_BUCKET
                   valueFrom:
