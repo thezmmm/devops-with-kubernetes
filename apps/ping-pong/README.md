@@ -40,6 +40,31 @@ In GKE, the `ping-pong` service is exposed through a `LoadBalancer`, which provi
 curl http://<EXTERNAL_IP>/pingpong
 ```
 
+## Knative Serving
+
+Deploy ping-pong as a serverless Knative Service in the `exercises` namespace:
+
+```powershell
+kubectl apply -f apps/ping-pong/manifests/knative-service.yaml
+kubectl get ksvc pingpong -n exercises
+kubectl get ksvc pingpong -n exercises -o jsonpath='{.status.url}'
+```
+
+Inside the cluster, log-output must use the fully qualified Kubernetes DNS name:
+
+```text
+http://pingpong.exercises.svc.cluster.local/pingpong
+```
+
+Knative creates the internal Kubernetes Service and the external route. Use the URL returned by `kubectl get ksvc` in a browser or curl it with the matching Host header through k3d port `8081`:
+
+```powershell
+$hostName = (kubectl get ksvc pingpong -n exercises -o jsonpath='{.status.url}').Replace('http://', '')
+curl.exe -H "Host: $hostName" http://localhost:8081/pingpong
+```
+
+Do not apply the old Deployment and Knative Service at the same time; use the serverless manifest for Exercise 5.7.
+
 ## Canary validation with Argo Rollouts
 
 The `canary.yaml` manifest changes the ping-pong deployment into a Rollout and adds a Prometheus-based `AnalysisTemplate` to guard the update.

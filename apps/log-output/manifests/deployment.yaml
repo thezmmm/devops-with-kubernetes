@@ -50,7 +50,7 @@ spec:
             - name: LOG_FILE_PATH
               value: "/data/log-output.txt"
             - name: PING_PONG_URL
-              value: "http://ping-pong/pingpong"
+              value: "http://pingpong.exercises.svc.cluster.local/pingpong"
             - name: GREETER_URL
               value: "http://greeter-svc/greeting"
             - name: LOG_INFO_FILE_PATH
