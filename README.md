@@ -40,6 +40,9 @@ devops-with-kubernetes/
 │   ├── todo-server/
 │   │   ├── manifests/
 │   │   └── ...
+│   ├── dummysite-controller/
+│   │   ├── manifests/
+│   │   └── src/
 │   └── ...
 ├── persistent/
 │   ├── pv.yaml
@@ -131,6 +134,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `3.11`
 - [Exercise 3.12: GKE application logs for todo creation](https://github.com/thezmmm/devops-with-kubernetes/tree/3.12/docs/gke-todo-logs.svg)
 - Release tag: `3.12`
+- [Exercise 5.1: DummySite CRD and controller](https://github.com/thezmmm/devops-with-kubernetes/tree/5.1/apps/dummysite-controller)
+- Release tag: `5.1`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)
