@@ -49,6 +49,9 @@ devops-with-kubernetes/
 │   ├── wikipedia/
 │   │   ├── manifests/
 │   │   └── README.md
+│   ├── serverless/
+│   │   ├── manifests/
+│   │   └── README.md
 │   └── ...
 ├── persistent/
 │   ├── pv.yaml
@@ -148,6 +151,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `5.3`
 - [Exercise 5.4: Wikipedia with init and sidecar containers](https://github.com/thezmmm/devops-with-kubernetes/tree/5.4/apps/wikipedia)
 - Release tag: `5.4`
+- [Exercise 5.6: Knative Serving serverless examples](https://github.com/thezmmm/devops-with-kubernetes/tree/5.6/apps/serverless)
+- Release tag: `5.6`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)
