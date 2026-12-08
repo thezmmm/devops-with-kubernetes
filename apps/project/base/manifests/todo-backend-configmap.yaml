@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-backend-config
+  namespace: project
+data:
+  TODO_DB_URL: "jdbc:postgresql://todo-db:5432/todos"
+  POSTGRES_DB: "todos"
+  NATS_URL: "nats://nats:4222"
+  NATS_SUBJECT: "todo.events"

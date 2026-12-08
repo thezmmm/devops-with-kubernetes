@@ -113,6 +113,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `3.3`
 - [Exercise 3.4: Rewritten routing for ping-pong behind Gateway API](https://github.com/thezmmm/devops-with-kubernetes/tree/3.4/apps)
 - Release tag: `3.4`
+- [Exercise 3.5: Deploy the todo project to GKE with Kustomize](https://github.com/thezmmm/devops-with-kubernetes/tree/3.5/apps/project)
+- Release tag: `3.5`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)

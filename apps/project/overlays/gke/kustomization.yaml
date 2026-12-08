@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  - path: todo-server-service.yaml
+  - path: shared-pvc.yaml
+
+images:
+  - name: todo-backend:latest
+    newName: ghcr.io/thezmmm/todo-backend
+    newTag: latest
+  - name: todo-server:latest
+    newName: ghcr.io/thezmmm/todo-server
+    newTag: latest

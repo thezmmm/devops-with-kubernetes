@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: project
+
+resources:
+  - manifests/namespace.yaml
+  - manifests/todo-backend-configmap.yaml
+  - manifests/todo-backend-secret.yaml
+  - manifests/todo-db.yaml
+  - manifests/todo-backend-service.yaml
+  - manifests/todo-backend-deployment.yaml
+  - manifests/todo-cronjob.yaml
+  - manifests/todo-server-service.yaml
+  - manifests/todo-server-deployment.yaml
+  - manifests/shared-pvc.yaml
