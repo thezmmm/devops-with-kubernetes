@@ -42,3 +42,31 @@ kubectl logs deployment/log-output -c reader
 ```
 
 The app is exposed through a Gateway API `HTTPRoute` instead of a classic Ingress. `/pingpong` is rewritten to `/` before it reaches the `ping-pong` service, so the app itself only needs to serve the root path while the cluster URL stays friendly for clients.
+
+## Istio Ambient greeter
+
+Deploy the log-output namespace, app, greeter versions, services, and traffic split:
+
+```powershell
+kubectl apply -f namespaces/exercises.yaml
+kubectl apply -f apps/log-output/manifests/deployment.yaml
+kubectl apply -f apps/log-output/manifests/service.yaml
+kubectl apply -f apps/log-output/manifests/greeter.yaml
+kubectl apply -f apps/log-output/manifests/greeter-services.yaml
+kubectl apply -f apps/log-output/manifests/greeter-route.yaml
+```
+
+The reader calls `http://greeter-svc/greeting` and shows the returned greeting. `greeter-svc-1` receives 75% and `greeter-svc-2` receives 25% of requests.
+
+Verify with Kiali:
+
+```powershell
+istioctl dashboard kiali
+kubectl get httproute greeter-split -n exercises -o yaml
+```
+
+Generate traffic and inspect the greeter edges in the Kiali graph:
+
+```powershell
+1..100 | ForEach-Object { Invoke-WebRequest http://localhost:8080 -UseBasicParsing | Out-Null }
+```

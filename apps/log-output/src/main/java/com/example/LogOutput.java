@@ -28,6 +28,10 @@ public class LogOutput {
             runWriter();
             return;
         }
+        if ("greeter".equals(role)) {
+            runGreeter();
+            return;
+        }
         runReader();
     }
 
@@ -52,15 +56,27 @@ public class LogOutput {
         }
     }
 
+    private static void runGreeter() throws IOException {
+        int port = Integer.parseInt(requireEnv("PORT"));
+        String greeting = requireEnv("GREETING");
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        server.createContext("/", exchange -> writeResponse(exchange, 200, "text/plain; charset=UTF-8", greeting));
+        server.createContext("/greeting", exchange -> writeResponse(exchange, 200, "text/plain; charset=UTF-8", greeting));
+        server.setExecutor(Executors.newCachedThreadPool());
+        server.start();
+        System.out.printf("Greeter started on port %d with greeting %s%n", port, greeting);
+    }
+
     private static void runReader() throws IOException {
         int port = Integer.parseInt(requireEnv("PORT"));
         Path logFile = Paths.get(requireEnv("LOG_FILE_PATH"));
         String pingPongUrl = requireEnv("PING_PONG_URL");
+        String greeterUrl = requireEnv("GREETER_URL");
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
         server.createContext("/", exchange -> {
-            String body = buildStatus(logFile, pingPongUrl);
+            String body = buildStatus(logFile, pingPongUrl, greeterUrl);
             writeResponse(exchange, 200, "text/plain; charset=UTF-8", body);
         });
 
@@ -73,7 +89,7 @@ public class LogOutput {
         });
 
         server.createContext("/status", exchange -> {
-            String body = buildStatus(logFile, pingPongUrl);
+            String body = buildStatus(logFile, pingPongUrl, greeterUrl);
             String json = "{\"message\":\"" + body.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}";
             writeResponse(exchange, 200, "application/json; charset=UTF-8", json);
         });
@@ -83,13 +99,14 @@ public class LogOutput {
         System.out.printf("Reader started in port %d, reading %s and ping-pong at %s%n", port, logFile, pingPongUrl);
     }
 
-    private static String buildStatus(Path logFile, String pingPongUrl) throws IOException {
+    private static String buildStatus(Path logFile, String pingPongUrl, String greeterUrl) throws IOException {
         String timestampAndId = Files.exists(logFile)
                 ? Files.readString(logFile, StandardCharsets.UTF_8).trim()
                 : "No log data yet.";
 
         int pingPongs = fetchPingCount(pingPongUrl);
-        return buildConfigInfo() + "\n" + timestampAndId + "\nPing / Pongs: " + pingPongs;
+        String greeting = fetchGreeting(greeterUrl);
+        return buildConfigInfo() + "\n" + timestampAndId + "\nPing / Pongs: " + pingPongs + "\nGreeting: " + greeting;
     }
 
     private static String buildConfigInfo() {
@@ -114,6 +131,23 @@ public class LogOutput {
             throw new IllegalStateException("Missing required environment variable: " + key);
         }
         return value;
+    }
+
+    private static String fetchGreeting(String greeterUrl) {
+        try {
+            HttpURLConnection connection = (HttpURLConnection) new URL(greeterUrl).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                return "unavailable";
+            }
+            try (InputStream in = connection.getInputStream()) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
+            }
+        } catch (IOException e) {
+            return "unavailable";
+        }
     }
 
     private static int fetchPingCount(String pingPongUrl) {

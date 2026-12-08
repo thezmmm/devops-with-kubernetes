@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-v1
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greeter
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: greeter
+        version: v1
+    spec:
+      containers:
+        - name: greeter
+          image: ghcr.io/thezmmm/log-output:latest
+          imagePullPolicy: Always
+          command: ["java", "-jar", "/app/log-output.jar", "greeter"]
+          env:
+            - name: PORT
+              value: "8080"
+            - name: GREETING
+              value: "Hello from greeter v1"
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-v2
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greeter
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: greeter
+        version: v2
+    spec:
+      containers:
+        - name: greeter
+          image: ghcr.io/thezmmm/log-output:latest
+          imagePullPolicy: Always
+          command: ["java", "-jar", "/app/log-output.jar", "greeter"]
+          env:
+            - name: PORT
+              value: "8080"
+            - name: GREETING
+              value: "Hello from greeter v2"
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

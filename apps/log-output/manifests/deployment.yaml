@@ -51,6 +51,8 @@ spec:
               value: "/data/log-output.txt"
             - name: PING_PONG_URL
               value: "http://ping-pong/pingpong"
+            - name: GREETER_URL
+              value: "http://greeter-svc/greeting"
             - name: LOG_INFO_FILE_PATH
               value: "/etc/config/information.txt"
             - name: MESSAGE

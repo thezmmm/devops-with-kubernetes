@@ -141,6 +141,8 @@ The course expects a clear repository layout and release tags for exercises. A g
 - Release tag: `5.1`
 - [Exercise 5.2: Istio Ambient Mesh and Bookinfo](https://github.com/thezmmm/devops-with-kubernetes/tree/5.2/apps/istio-ambient)
 - Release tag: `5.2`
+- [Exercise 5.3: Log output with Istio greeter traffic split](https://github.com/thezmmm/devops-with-kubernetes/tree/5.3/apps/log-output)
+- Release tag: `5.3`
 - [Exercise 4.1: Add readiness probes to ping-pong and log-output](https://github.com/thezmmm/devops-with-kubernetes/tree/4.1/apps)
 - Release tag: `4.1`
 - [Exercise 4.2: Health checks and break app button for the todo project](https://github.com/thezmmm/devops-with-kubernetes/tree/4.2/apps)
